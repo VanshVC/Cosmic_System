@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Neural Cosmic Particle System v2.0</title>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+
+    <!-- Styles -->
+    <link rel="stylesheet" href="style.css">
+
+    <!-- MediaPipe Dependencies (Global Scripts) -->
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/control_utils/control_utils.js"
+        crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js"
+        crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+
+    <!-- Import Map for Three.js -->
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+                "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+            }
+        }
+    </script>
+</head>
+
+<body>
+
+    <!-- Loading Screen -->
+    <div id="loading-overlay">
+        <div class="loader"></div>
+        <div class="loading-text">Initializing Cosmos...</div>
+    </div>
+
+    <!-- WebGL Canvas -->
+    <div id="canvas-container"></div>
+
+    <!-- MediaPipe Video Input (Hidden) -->
+    <video id="input-video" playsinline></video>
+
+    <!-- UI Controls -->
+    <div id="ui-container">
+        <div>
+            <h1>Neural Particle System</h1>
+            <div class="status">
+                <div id="hand-status-dot" class="status-dot"></div>
+                <span id="hand-status-text">Waiting for Hands...</span>
+            </div>
+            <div style="font-size: 0.75rem; color: #666; margin-top: -4px;">
+                (Mouse enabled when no hands detected)
+            </div>
+        </div>
+
+        <div class="control-group">
+            <label>Formation</label>
+            <select id="formation-select">
+                <option value="sphere">Nebula Sphere</option>
+                <option value="cube">Quantum Cube</option>
+                <option value="torus">Cosmic Torus</option>
+                <option value="spiral">DNA Helix</option>
+                <option value="galaxy">Andromeda Galaxy</option>
+            </select>
+        </div>
+
+        <div class="control-group">
+            <label class="checkbox-group">
+                <input type="checkbox" id="follow-hand-toggle" checked>
+                <span>Follow Position</span>
+            </label>
+            <label class="checkbox-group">
+                <input type="checkbox" id="auto-rotate-toggle" checked>
+                <span>Auto Rotation</span>
+            </label>
+            <label class="checkbox-group">
+                <input type="checkbox" id="audio-toggle">
+                <span>Microphone Reactivity</span>
+            </label>
+        </div>
+
+        <div class="control-group">
+            <label>Density</label>
+            <select id="density-select">
+                <option value="4000">4,000 Particles (Low)</option>
+                <option value="8000" selected>8,000 Particles (Med)</option>
+                <option value="15000">15,000 Particles (High)</option>
+                <option value="30000">30,000 Particles (Ultra)</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- Main Logic -->
+    <script type="module" src="script.js"></script>
+
+    <!-- MediaPipe Bridge Script -->
+    <!-- We keep this here to interface between the global MP scripts and our Module-based Three.js app -->
+    <script>
+        const videoElement = document.getElementById('input-video');
+
+        function onResults(results) {
+            // Call the function exposed by script.js
+            if (window.updateHandState) {
+                window.updateHandState(results);
+            }
+        }
+
+        const hands = new Hands({
+            locateFile: (file) => {
+                return `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}`;
+            }
+        });
+
+        hands.setOptions({
+            maxNumHands: 1,
+            modelComplexity: 1,
+            minDetectionConfidence: 0.5,
+            minTrackingConfidence: 0.5
+        });
+
+        hands.onResults(onResults);
+
+        const cameraUtils = new Camera(videoElement, {
+            onFrame: async () => {
+                await hands.send({ image: videoElement });
+            },
+            width: 640,
+            height: 480
+        });
+
+        cameraUtils.start().catch((e) => {
+            console.error("Camera failed:", e);
+            document.querySelector('.loading-text').innerText = "Camera Access Denied (Using Mouse)";
+            setTimeout(() => {
+                const loader = document.getElementById('loading-overlay');
+                if (loader) loader.style.display = 'none';
+            }, 1000);
+        });
+    </script>
+    <!-- Failsafe Loader Removal -->
+    <script>
+        setTimeout(() => {
+            const loader = document.getElementById('loading-overlay');
+            if (loader && loader.style.display !== 'none') {
+                console.warn("Failsafe: Force removing loader.");
+                loader.style.opacity = '0';
+                setTimeout(() => loader.style.display = 'none', 1000);
+            }
+        }, 4000);
+    </script>
+</body>
+
+
+</html>
