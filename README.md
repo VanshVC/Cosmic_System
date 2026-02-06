@@ -2,9 +2,6 @@
 
 An interactive, gesture-controlled 3D particle simulation that blends art and technology. This project uses **Three.js** for high-performance visual effects and **MediaPipe** for real-time hand tracking, allowing you to manipulate cosmic formations with simple hand movements.
 
-![Particle System](https://raw.githubusercontent.com/mrdoob/three.js/master/examples/textures/sprites/snowflake1.png)
-*(Note: Replace with an actual screenshot of your project)*
-
 ## 🚀 Features
 
 ### 🌌 3D Particle Simulation
